@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ESP Datalogging Firebase App</title>
+
+    <!-- include highchartsjs to build the charts-->
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <!-- include to use jquery-->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <!--include icons from fontawesome-->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.2/css/all.css" integrity="sha384-fnmOCqbTlWIlj8LyTjo7mOUStjsKC4pOpQbqyi7RrhN7udi9RwhKkMHpvLbHG9Sr" crossorigin="anonymous">
+    <!-- include Gauges Javascript library-->
+    <script src="https://cdn.rawgit.com/Mikhus/canvas-gauges/gh-pages/download/2.1.7/all/gauge.min.js"></script>
+    <!--reference for favicon-->
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!--reference a stylesheet-->
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+  </head>
+
+  <body>
+
+    <!--TOP BAR-->
+    <div class="topnav">
+      <div class="topnav-content">
+        <div class="app-title">
+          <i class="fas fa-chart-line"></i>
+          <span>Sensor Analytics</span>
+        </div>
+        <div id="authentication-bar" class="auth-bar" style="display: none;">
+          <div class="user-info">
+            <i class="fas fa-user-circle"></i>
+            <span id="user-details">User</span>
+          </div>
+          <a href="/" id="logout-link" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!--LOGIN FORM-->
+    <div id="login-container" style="display: none;" class="login-container">
+      <form id="login-form" class="login-form">
+        <div class="login-card">
+          <div class="login-header">
+            <i class="fas fa-lock"></i>
+            <h2>Welcome Back</h2>
+            <p>Sign in to your account</p>
+          </div>
+          
+          <div class="form-group">
+            <label for="input-email"><i class="fas fa-envelope"></i> Email Address</label>
+            <input type="email" placeholder="you@example.com" id="input-email" required>
+          </div>
+
+          <div class="form-group">
+            <label for="input-password"><i class="fas fa-key"></i> Password</label>
+            <input type="password" placeholder="Enter your password" id="input-password" required>
+          </div>
+
+          <button type="submit" id="login-button" class="login-button">
+            <i class="fas fa-arrow-right"></i> Sign In
+          </button>
+
+          <div id="error-message" class="error-message"></div>
+        </div>
+      </form>
+    </div>
+
+    <!--CONTENT (SENSOR READINGS)-->
+    <div class="content-sign-in" id="content-sign-in" style="display: none;">
+      <div class="content-container">
+        
+        <!--LAST UPDATE-->
+        <div class="info-bar">
+          <div class="last-update">
+            <i class="fas fa-clock"></i>
+            <span>Last update: <span id="lastUpdate">--</span></span>
+          </div>
+          <div class="display-controls">
+            <label class="control-label">
+              <input type="checkbox" id="cards-checkbox" name="cards-checkbox" checked>
+              <span><i class="fas fa-square"></i> Cards</span>
+            </label>
+            <label class="control-label">
+              <input type="checkbox" id="gauges-checkbox" name="gauges-checkbox" checked>
+              <span><i class="fas fa-tachometer-alt"></i> Gauges</span>
+            </label>
+            <label class="control-label">
+              <input type="checkbox" id="charts-checkbox" name="charts-checkbox">
+              <span><i class="fas fa-chart-area"></i> Charts</span>
+            </label>
+            <label class="control-label">
+              <input type="checkbox" id="espcam-checkbox" name="espcam-checkbox">
+              <span><i class="fas fa-camera"></i> ESPCam</span>
+            </label>
+          </div>
+        </div>
+
+        <!--CARDS-->
+        <div id="cards-div" class="section">
+          <h3><i class="fas fa-square"></i> Current Readings</h3>
+          <div class="cards">
+            <!--TEMPERATURE-->
+            <div class="card reading-card">
+              <div class="card-icon temperature-icon">
+                <i class="fas fa-thermometer-half"></i>
+              </div>
+              <div class="card-content">
+                <p class="card-title">Temperature</p>
+                <p class="card-value"><span id="temp">--</span> <span class="card-unit">°C</span></p>
+              </div>
+            </div>
+            <!--PH-->
+            <div class="card reading-card">
+              <div class="card-icon ph-icon">
+                <i class="fas fa-vial"></i>
+              </div>
+              <div class="card-content">
+                <p class="card-title">pH</p>
+                <p class="card-value"><span id="ph">--</span> <span class="card-unit"></span></p>
+              </div>
+            </div>
+            <!--TDS-->
+            <div class="card reading-card">
+              <div class="card-icon tds-icon">
+                <i class="fas fa-flask"></i>
+              </div>
+              <div class="card-content">
+                <p class="card-title">TDS</p>
+                <p class="card-value"><span id="tds">--</span> <span class="card-unit">ppm</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!--GAUGES-->
+        <div id="gauges-div" class="section">
+          <h3><i class="fas fa-tachometer-alt"></i> Live Gauges</h3>
+          <div class="cards">
+            <!--TEMPERATURE GAUGE-->
+            <div class="card gauge-card">
+              <canvas id="gauge-temperature"></canvas>
+            </div>
+            <!--PH GAUGE-->
+            <div class="card gauge-card ph-gauge-container">
+              <div id="gauge-ph"></div>
+            </div>
+            <!--TDS GAUGE-->
+            <div class="card gauge-card tds-gauge-container">
+              <div id="gauge-tds"></div>
+            </div>
+          </div>
+        </div>
+
+        <!--CHARTS-->
+        <div id="charts-div" style="display:none" class="section">
+          <h3><i class="fas fa-chart-area"></i> Historical Data</h3>
+          <!--CHARTS CONTAINER-->
+          <div style="height: 1.5em;"></div>
+          <div class="cards">
+            <!--TEMPERATURE CHART-->
+            <div class="card chart-card">
+              <p class="chart-title"><i class="fas fa-thermometer-half"></i> Temperature Over Time</p>
+              <div id="chart-temperature" class="chart-container"></div>
+            </div>
+            <!--PH CHART-->
+            <div class="card chart-card">
+              <p class="chart-title"><i class="fas fa-vial"></i> pH Over Time</p>
+              <div id="chart-ph" class="chart-container"></div>
+            </div>
+            <!--TDS CHART-->
+            <div class="card chart-card">
+              <p class="chart-title"><i class="fas fa-flask"></i> TDS Over Time</p>
+              <div id="chart-tds" class="chart-container"></div>
+            </div>
+          </div>
+          <div style="height: 1em;"></div>
+          <div class="chart-controls">
+            <label for="charts-range"><i class="fas fa-sliders-h"></i> Number of readings:</label>
+            <input type="number" id="charts-range">
+          </div>
+        </div>
+
+      <!--GPIO CONTROLS-->
+      <div id="gpio-div" class="section">
+        <h3><i class="fas fa-lightbulb"></i> GPIO Control</h3>
+        <div class="cards">
+          <!--GPIO 14-->
+          <div class="card gpio-card">
+            <p class="card-title"><i class="fas fa-lightbulb"></i> GPIO 2</p>
+            <p>
+              <button class="button-on" id="btn1On">ON</button>
+              <button class="button-off" id="btn1Off">OFF</button>
+            </p>
+            <p class="state">State: <span id="state1"></span></p>
+          </div>
+          <!--GPIO 15-->
+          <div class="card gpio-card">
+            <p class="card-title"><i class="fas fa-lightbulb"></i> GPIO 5</p>
+            <p>
+              <button class="button-on" id="btn2On">ON</button>
+              <button class="button-off" id="btn2Off">OFF</button>
+            </p>
+            <p class="state">State: <span id="state2"></span></p>
+          </div>
+          <!--GPIO 14-->
+          <div class="card gpio-card">
+            <p class="card-title"><i class="fas fa-lightbulb"></i> GPIO 14</p>
+            <p>
+              <button class="button-on" id="btn3On">ON</button>
+              <button class="button-off" id="btn3Off">OFF</button>
+            </p>
+            <p class="state">State: <span id="state3"></span></p>
+          </div>
+        </div>
+      </div>
+
+      <!--SETTINGS-->
+      <div id="settings-div" class="section">
+        <h3><i class="fas fa-cog"></i> Settings</h3>
+        <div class="cards">
+          <div class="card settings-card">
+            <form id="volume-form">
+              <div class="form-group">
+                <label for="volume-input"><i class="fas fa-cube"></i> Tank Volume in m³ (1L=0.001m³):</label>
+                <input type="number" id="volume-input" name="volume" min="0.00001" max="1" step="0.00001" placeholder="0.0015" required>
+                <button type="submit" class="button-save"><i class="fas fa-save"></i> Save Volume</button>
+                <span id="volume-status" class="status-message"></span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!--ESPCAM-->
+      <div id="espcam-div" class="section" style="display:none">
+        <h3><i class="fas fa-camera"></i> ESP Camera Control</h3>
+        <div class="cards">
+          <div class="card espcam-card">
+            <p class="card-title"><i class="fas fa-camera"></i> Camera Capture</p>
+            <p>
+              <button class="button-capture" id="btn-capture"><i class="fas fa-photo-video"></i> Capture Photo</button>
+            </p>
+            <p class="state">Status: <span id="capture-status">Ready</span></p>
+            <div class="image-display">
+              <img id="camera-image" src="" alt="Captured photo" class="camera-photo">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!--View data button-->
+      <button id="view-data-button">View all data</button>
+      <!--Hide data button-->
+      <button id="hide-data-button" style= "display:none;">Hide data</button>
+      <!--Delete data button-->
+      <button id="delete-button" class="deletebtn">Delete data</button>
+    </p>
+    <!--Modal to delete data-->
+    <div id="delete-modal" class="modal" sytle="display:none">
+      <span onclick = "document.getElementById('delete-modal').style.display='none'" class="close" title="Close Modal">×</span>
+      <form id= "delete-data-form" class="modal-content" action="/">
+        <div class="container">
+          <h1>Delete Data</h1>
+          <p>Are you sure you want to delete all data from database?</p>
+          <div class="clearfix">
+            <button type="button" onclick="document.getElementById('delete-modal').style.display='none'" class="cancelbtn">Cancel</button>
+            <button type="submit" onclick="document.getElementById('delete-modal').style.display='none'" class="deletebtn">Delete</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!--TABLE WITH ALL DATA-->
+    <div class ="cards">
+      <div class="card" id="table-container" style= "display:none;">
+        <table id="readings-table">
+            <tr id="theader">
+              <th>Timestamp</th>
+              <th>Temp (ºC)</th>
+              <th>pH</th>
+              <th>TDS (ppm)</th>
+            </tr>
+            <tbody id="tbody">
+            </tbody>
+        </table>
+        <p><button id="load-data" style= "display:none;">More results...</button></p>
+      </div>
+    </div>
+
+    <!--INCLUDE JS FILES-->
+    <script type="module" src="/scripts/auth.js"></script>
+    <script type="module" src="/scripts/charts-definition.js"></script>
+    <script type="module" src="/scripts/gauges-definition.js"></script>
+    <script type="module" src="/scripts/index.js"></script>
+
+  </body>
+
+</html>
